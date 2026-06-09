@@ -63,4 +63,4 @@ MindBloom stores all data locally in the browser using `localStorage`. Nothing i
 
 ## 📚 About
 
-Created as a digital health solution for the **ПНУВ** (web/internet programming) course assignment, addressing adolescent mental wellbeing — one of the key themes in HBSC research.
+This project was created for PNUV subject/course.
