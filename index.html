@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindBloom — Mood & Wellbeing Tracker</title>
+<meta name="description" content="A mental wellbeing & mood tracker for teens, inspired by HBSC data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#0d0f14;--surface:#161920;--surface2:#1e2230;--surface3:#252a3a;
+    --accent:#6ee7b7;--accent2:#a78bfa;--accent3:#f472b6;--accent4:#fbbf24;
+    --text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;
+    --card-r:16px;--btn-r:12px;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+  h1,h2,h3,.brand{font-family:'Syne',sans-serif}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;position:sticky;top:0;z-index:101;background:rgba(13,15,20,0.92);backdrop-filter:blur(12px)}
+  .brand{font-size:22px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.5px}
+  .streak-badge{display:flex;align-items:center;gap:6px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.25);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:500;color:var(--accent4);white-space:nowrap}
+
+  .tabbar{display:flex;gap:4px;padding:0 20px 12px;position:sticky;top:60px;z-index:100;background:rgba(13,15,20,0.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.06);overflow-x:auto;scrollbar-width:none}
+  .tabbar::-webkit-scrollbar{display:none}
+  .nav-tab{padding:9px 16px;border-radius:10px;border:none;background:var(--surface2);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap}
+  .nav-tab.active{background:var(--surface3);color:var(--text)}
+
+  .page{display:none;padding:28px;max-width:860px;margin:0 auto;animation:fadeIn .3s ease}
+  .page.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  .greeting{font-size:13px;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:1.5px;font-weight:500}
+  .main-heading{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;line-height:1.15;margin-bottom:28px}
+  .main-heading span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .page-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;margin-bottom:6px}
+  .page-title span{color:var(--accent)}
+  .page-sub{color:var(--text2);font-size:14px;margin-bottom:22px}
+
+  .mood-section{background:var(--surface);border-radius:var(--card-r);padding:24px;margin-bottom:20px;border:1px solid rgba(255,255,255,0.05)}
+  .section-label{font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:16px}
+  .mood-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
+  .mood-btn{background:var(--surface2);border:2px solid transparent;border-radius:14px;padding:14px 8px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:7px}
+  .mood-btn:hover{background:var(--surface3);transform:translateY(-2px)}
+  .mood-btn.selected{border-color:var(--accent);background:rgba(110,231,183,0.08)}
+  .mood-emoji{font-size:28px;line-height:1}
+  .mood-label{font-size:11px;color:var(--text2);font-weight:500}
+
+  .energy-section{margin-bottom:20px}
+  .energy-label{font-size:13px;color:var(--text2);margin-bottom:10px;display:flex;justify-content:space-between}
+  input[type=range]{width:100%;accent-color:var(--accent);height:5px}
+
+  .note-input{width:100%;background:var(--surface2);border:1px solid rgba(255,255,255,0.08);border-radius:var(--btn-r);padding:14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;resize:none;outline:none;transition:border-color .2s;margin-bottom:16px}
+  .note-input:focus{border-color:rgba(110,231,183,0.4)}
+  .note-input::placeholder{color:var(--text3)}
+
+  .log-btn{width:100%;padding:15px;border-radius:var(--btn-r);border:none;background:linear-gradient(135deg,var(--accent),#34d399);color:#0d0f14;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:0.3px}
+  .log-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(110,231,183,0.25)}
+  .log-btn:active{transform:translateY(0)}
+
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+  .stat-card{background:var(--surface);border:1px solid rgba(255,255,255,0.05);border-radius:var(--card-r);padding:18px}
+  .stat-num{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:4px}
+  .stat-desc{font-size:12px;color:var(--text2)}
+
+  .tip-card{background:linear-gradient(135deg,rgba(167,139,250,0.1),rgba(110,231,183,0.08));border:1px solid rgba(167,139,250,0.2);border-radius:var(--card-r);padding:20px;margin-bottom:20px;display:flex;gap:16px;align-items:flex-start}
+  .tip-icon{font-size:28px;flex-shrink:0}
+  .tip-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--accent2);margin-bottom:6px}
+  .tip-text{font-size:13px;color:var(--text2);line-height:1.6}
+
+  /* card wrapper */
+  .card{background:var(--surface);border:1px solid rgba(255,255,255,0.05);border-radius:var(--card-r);padding:24px;margin-bottom:20px}
+
+  /* History */
+  .history-list{display:flex;flex-direction:column;gap:12px}
+  .history-item{background:var(--surface);border:1px solid rgba(255,255,255,0.05);border-radius:var(--card-r);padding:16px 20px;display:flex;align-items:center;gap:16px}
+  .h-emoji{font-size:24px;flex-shrink:0}
+  .h-info{flex:1}
+  .h-mood{font-weight:500;font-size:14px;margin-bottom:3px}
+  .h-date{font-size:12px;color:var(--text3)}
+  .h-note{font-size:13px;color:var(--text2);margin-top:6px;font-style:italic}
+  .h-energy{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3)}
+  .energy-bar{width:60px;height:4px;background:var(--surface3);border-radius:2px;overflow:hidden}
+  .energy-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:2px}
+  .empty-state{text-align:center;padding:60px 20px;color:var(--text3)}
+  .empty-emoji{font-size:48px;margin-bottom:12px}
+
+  /* Breathe */
+  .breathe-container{display:flex;flex-direction:column;align-items:center;padding:20px 0}
+  .breathe-circle{width:200px;height:200px;border-radius:50%;border:3px solid rgba(110,231,183,0.3);display:flex;align-items:center;justify-content:center;margin:30px auto;position:relative;transition:all 4s ease-in-out}
+  .breathe-circle::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(110,231,183,0.15),transparent);transition:all 4s ease-in-out}
+  .breathe-circle.inhale{transform:scale(1.4);border-color:rgba(110,231,183,0.8)}
+  .breathe-circle.inhale::before{background:radial-gradient(circle,rgba(110,231,183,0.3),transparent)}
+  .breathe-circle.exhale{transform:scale(0.85);border-color:rgba(167,139,250,0.5)}
+  .breathe-inner{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--accent);text-align:center;z-index:1}
+  .breathe-phase{font-size:11px;color:var(--text2);font-weight:400;margin-top:4px}
+  .breathe-btn{padding:13px 40px;border-radius:var(--btn-r);background:var(--surface2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;border:1px solid rgba(255,255,255,0.08)}
+  .breathe-btn:hover{background:var(--surface3)}
+  .breathe-cycles{font-size:13px;color:var(--text2);margin-top:16px;min-height:18px}
+  .techniques-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+  .technique-card{background:var(--surface);border:1px solid rgba(255,255,255,0.05);border-radius:var(--card-r);padding:20px}
+  .t-icon{font-size:24px;margin-bottom:10px}
+  .t-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:6px}
+  .t-desc{font-size:13px;color:var(--text2);line-height:1.5}
+
+  .week-chart{background:var(--surface);border:1px solid rgba(255,255,255,0.05);border-radius:var(--card-r);padding:24px;margin-bottom:20px}
+  .chart-bars{display:flex;align-items:flex-end;gap:8px;height:100px;margin:16px 0 8px}
+  .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .bar{width:100%;border-radius:6px 6px 0 0;transition:all .5s ease;min-height:4px}
+  .bar-day{font-size:11px;color:var(--text3)}
+  .bar-emoji{font-size:14px}
+
+  /* Insights */
+  .trend-svg{width:100%;height:auto;display:block}
+  .dist-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .dist-emoji{font-size:22px;width:28px;text-align:center}
+  .dist-track{flex:1;height:22px;background:var(--surface2);border-radius:11px;overflow:hidden}
+  .dist-fill{height:100%;border-radius:11px;transition:width .6s ease;min-width:2px}
+  .dist-count{font-size:12px;color:var(--text2);width:70px;text-align:right}
+  .insight-note{font-size:13px;color:var(--text2);line-height:1.6;background:rgba(110,231,183,0.06);border:1px solid rgba(110,231,183,0.15);border-radius:12px;padding:14px 16px;display:flex;gap:10px;align-items:flex-start}
+
+  /* Calendar */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .cal-nav{background:var(--surface2);border:1px solid rgba(255,255,255,0.08);color:var(--text);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:16px;transition:all .2s}
+  .cal-nav:hover{background:var(--surface3)}
+  .cal-month{font-family:'Syne',sans-serif;font-size:18px;font-weight:700}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal-dow{text-align:center;font-size:11px;color:var(--text3);font-weight:500;padding-bottom:4px}
+  .cal-cell{aspect-ratio:1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;background:var(--surface2);color:var(--text2);cursor:default;transition:all .15s;position:relative}
+  .cal-cell.has-mood{cursor:pointer;color:#0d0f14;font-weight:600}
+  .cal-cell.has-mood:hover{transform:scale(1.08)}
+  .cal-cell.today{outline:2px solid var(--accent);outline-offset:-2px}
+  .cal-cell.empty{background:transparent}
+  .cal-emoji{font-size:13px;margin-top:1px}
+  .cal-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px;font-size:11px;color:var(--text2)}
+  .legend-item{display:flex;align-items:center;gap:6px}
+  .legend-dot{width:12px;height:12px;border-radius:4px}
+  .cal-detail{margin-top:16px}
+
+  /* Goals */
+  .goal-progress-card{background:linear-gradient(135deg,rgba(110,231,183,0.12),rgba(167,139,250,0.08));border:1px solid rgba(110,231,183,0.2);border-radius:var(--card-r);padding:22px;margin-bottom:20px;display:flex;align-items:center;gap:20px}
+  .ring{position:relative;width:84px;height:84px;flex-shrink:0}
+  .ring svg{transform:rotate(-90deg)}
+  .ring-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:18px}
+  .goal-prog-text{flex:1}
+  .goal-prog-text h3{font-size:17px;font-weight:700;margin-bottom:4px}
+  .goal-prog-text p{font-size:13px;color:var(--text2)}
+  .goal-item{display:flex;align-items:center;gap:14px;background:var(--surface2);border:1px solid transparent;border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .2s}
+  .goal-item:hover{background:var(--surface3)}
+  .goal-item.done{border-color:rgba(110,231,183,0.4);background:rgba(110,231,183,0.06)}
+  .goal-check{width:26px;height:26px;border-radius:50%;border:2px solid var(--text3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s}
+  .goal-item.done .goal-check{background:var(--accent);border-color:var(--accent);color:#0d0f14}
+  .goal-emoji{font-size:22px}
+  .goal-text{flex:1}
+  .goal-name{font-size:14px;font-weight:500}
+  .goal-hint{font-size:11px;color:var(--text3);margin-top:2px}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface2);border:1px solid rgba(110,231,183,0.3);border-radius:var(--btn-r);padding:14px 24px;font-size:14px;font-weight:500;transition:transform .4s cubic-bezier(.34,1.56,.64,1);z-index:999;color:var(--text);white-space:nowrap}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  footer{text-align:center;padding:24px;font-size:12px;color:var(--text3);max-width:860px;margin:0 auto}
+
+  @media(max-width:600px){
+    .stats-grid{grid-template-columns:repeat(3,1fr);gap:8px}
+    .stat-num{font-size:20px}
+    .techniques-grid{grid-template-columns:1fr}
+    .topbar{padding:14px 16px}
+    .tabbar{padding:0 12px 12px;top:56px}
+    .page{padding:16px}
+    .main-heading{font-size:26px}
+    .goal-progress-card{flex-direction:row}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">🌱 MindBloom</div>
+  <div class="streak-badge">🔥 <span id="streak-count">0</span> day streak</div>
+</header>
+
+<div class="tabbar">
+  <button class="nav-tab active" onclick="showPage('home')">Home</button>
+  <button class="nav-tab" onclick="showPage('insights')">📊 Insights</button>
+  <button class="nav-tab" onclick="showPage('calendar')">📅 Calendar</button>
+  <button class="nav-tab" onclick="showPage('goals')">🎯 Goals</button>
+  <button class="nav-tab" onclick="showPage('history')">History</button>
+  <button class="nav-tab" onclick="showPage('breathe')">🫧 Breathe</button>
+</div>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="greeting">Good to see you</div>
+  <h1 class="main-heading">How are you <span>feeling today?</span></h1>
+
+  <div class="mood-section">
+    <div class="section-label">Select your mood</div>
+    <div class="mood-grid">
+      <button class="mood-btn" onclick="selectMood(this,'😔','Sad',1)"><span class="mood-emoji">😔</span><span class="mood-label">Sad</span></button>
+      <button class="mood-btn" onclick="selectMood(this,'😐','Okay',3)"><span class="mood-emoji">😐</span><span class="mood-label">Okay</span></button>
+      <button class="mood-btn" onclick="selectMood(this,'🙂','Good',6)"><span class="mood-emoji">🙂</span><span class="mood-label">Good</span></button>
+      <button class="mood-btn" onclick="selectMood(this,'😊','Happy',8)"><span class="mood-emoji">😊</span><span class="mood-label">Happy</span></button>
+      <button class="mood-btn" onclick="selectMood(this,'🤩','Great',10)"><span class="mood-emoji">🤩</span><span class="mood-label">Great</span></button>
+    </div>
+
+    <div class="section-label">Energy level</div>
+    <div class="energy-section">
+      <div class="energy-label"><span>Low energy 😴</span><span id="energy-val">5</span><span>High energy ⚡</span></div>
+      <input type="range" min="1" max="10" value="5" id="energy-slider" oninput="document.getElementById('energy-val').textContent=this.value">
+    </div>
+
+    <div class="section-label">Any notes? (optional)</div>
+    <textarea class="note-input" id="mood-note" rows="3" placeholder="What's on your mind today?"></textarea>
+
+    <button class="log-btn" onclick="logMood()">Log Today's Mood ✓</button>
+  </div>
+
+  <div id="tip-area"></div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num" id="stat-entries" style="color:var(--accent)">0</div><div class="stat-desc">Total entries</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-avg" style="color:var(--accent2)">—</div><div class="stat-desc">Average mood</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-best" style="color:var(--accent4)">—</div><div class="stat-desc">Best day</div></div>
+  </div>
+
+  <div class="week-chart" id="week-chart-container" style="display:none">
+    <div class="section-label">This week</div>
+    <div class="chart-bars" id="chart-bars"></div>
+  </div>
+</div>
+
+<!-- INSIGHTS -->
+<div class="page" id="page-insights">
+  <h2 class="page-title">Your <span>insights</span></h2>
+  <p class="page-sub">Patterns and trends from your mood logs over time.</p>
+  <div id="insights-body"></div>
+</div>
+
+<!-- CALENDAR -->
+<div class="page" id="page-calendar">
+  <h2 class="page-title">Mood <span>calendar</span></h2>
+  <p class="page-sub">Each day is colored by your average mood. Tap a day to see details.</p>
+  <div class="card">
+    <div class="cal-head">
+      <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+      <div class="cal-month" id="cal-month"></div>
+      <button class="cal-nav" onclick="changeMonth(1)">›</button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-legend">
+      <div class="legend-item"><span class="legend-dot" style="background:#f472b6"></span>Low</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#fbbf24"></span>Okay</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#a78bfa"></span>Good</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#6ee7b7"></span>Great</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--surface2)"></span>No entry</div>
+    </div>
+    <div class="cal-detail" id="cal-detail"></div>
+  </div>
+</div>
+
+<!-- GOALS -->
+<div class="page" id="page-goals">
+  <h2 class="page-title">Daily <span>goals</span></h2>
+  <p class="page-sub">Small wellbeing habits, inspired by HBSC health themes. Tap to check off today.</p>
+  <div id="goals-body"></div>
+</div>
+
+<!-- HISTORY -->
+<div class="page" id="page-history">
+  <h2 class="page-title">Your <span>mood journey</span></h2>
+  <div class="history-list" id="history-list">
+    <div class="empty-state"><div class="empty-emoji">📔</div><div>No entries yet.<br>Log your first mood on the Home page!</div></div>
+  </div>
+</div>
+
+<!-- BREATHE -->
+<div class="page" id="page-breathe">
+  <h2 class="page-title">Take a <span>breath</span></h2>
+  <p class="page-sub">Research shows deep breathing lowers cortisol and reduces stress within minutes.</p>
+  <div class="breathe-container">
+    <div class="breathe-circle" id="breathe-circle">
+      <div class="breathe-inner"><div id="breathe-num">4</div><div class="breathe-phase" id="breathe-phase">Ready</div></div>
+    </div>
+    <button class="breathe-btn" id="breathe-btn" onclick="toggleBreathe()">Start Exercise</button>
+    <div class="breathe-cycles" id="breathe-cycles"></div>
+  </div>
+  <div class="section-label" style="margin-top:24px">More techniques</div>
+  <div class="techniques-grid">
+    <div class="technique-card"><div class="t-icon">🧘</div><div class="t-title">5-4-3-2-1 Grounding</div><div class="t-desc">Name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, 1 you taste. Great for anxiety.</div></div>
+    <div class="technique-card"><div class="t-icon">📝</div><div class="t-title">Journaling</div><div class="t-desc">Write 3 things you're grateful for and one thing that challenged you. Builds emotional resilience.</div></div>
+    <div class="technique-card"><div class="t-icon">🚶</div><div class="t-title">Mindful Walk</div><div class="t-desc">A 10-minute walk with no phone improves mood by up to 40%, especially in nature.</div></div>
+    <div class="technique-card"><div class="t-icon">💬</div><div class="t-title">Talk to Someone</div><div class="t-desc">Sharing how you feel with a trusted friend or adult reduces emotional burden significantly.</div></div>
+  </div>
+</div>
+
+<footer>MindBloom — a wellbeing tracker inspired by HBSC data for youth aged 11–15. Your data stays private in your browser.</footer>
+
+<div class="toast" id="toast">✅ Mood logged!</div>
+
+<script>
+  const MOODS = {1:{emoji:'😔',label:'Sad'},3:{emoji:'😐',label:'Okay'},6:{emoji:'🙂',label:'Good'},8:{emoji:'😊',label:'Happy'},10:{emoji:'🤩',label:'Great'}};
+  const MOOD_ORDER = [1,3,6,8,10];
+  const TIPS = [
+    {icon:'💡',title:'Did you know?',text:'According to HBSC data, teens who sleep 8–10 hours report significantly better mental wellbeing and school performance.'},
+    {icon:'🏃',title:'Move your body',text:'Just 20 minutes of physical activity can boost mood for up to 12 hours by releasing endorphins and reducing cortisol.'},
+    {icon:'📵',title:'Digital balance',text:'HBSC studies show teens who take regular breaks from screens report lower anxiety and better sleep quality.'},
+    {icon:'🤝',title:'Social connection',text:'Feeling connected to classmates and family is one of the strongest predictors of wellbeing in adolescents.'},
+    {icon:'🌙',title:'Sleep matters',text:'Your brain processes emotions during sleep. Poor sleep amplifies negative emotions by up to 60%.'},
+    {icon:'🫂',title:"It's okay to ask for help",text:'Seeking support is a sign of strength, not weakness. Talk to a trusted adult, friend, or school counselor.'}
+  ];
+  const HABITS = [
+    {id:'sleep',emoji:'😴',name:'Slept 8+ hours',hint:'Sleep is the #1 wellbeing factor for teens'},
+    {id:'activity',emoji:'🏃',name:'60 min active',hint:'WHO recommends 60 min of activity daily'},
+    {id:'screen',emoji:'📵',name:'Limited screen time',hint:'Took breaks from screens today'},
+    {id:'food',emoji:'🥗',name:'Ate fruit & veggies',hint:'Balanced meals support mood'},
+    {id:'water',emoji:'💧',name:'Drank enough water',hint:'Hydration affects focus and energy'},
+    {id:'social',emoji:'🤝',name:'Connected with someone',hint:'Talked with a friend or family member'}
+  ];
+
+  let entries = [];
+  let goals = {};
+  try { entries = JSON.parse(localStorage.getItem('mindbloom_entries') || '[]'); } catch(e) { entries = []; }
+  try { goals = JSON.parse(localStorage.getItem('mindbloom_goals') || '{}'); } catch(e) { goals = {}; }
+  let selectedMood = null;
+  let calView = new Date();
+
+  // ---- helpers ----
+  function dateKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function moodColor(avg){ return avg>=7?'#6ee7b7':avg>=5?'#a78bfa':avg>=3?'#fbbf24':avg>0?'#f472b6':'rgba(255,255,255,0.06)'; }
+  function dayAverage(d){
+    const de = entries.filter(e => new Date(e.date).toDateString() === d.toDateString());
+    if(!de.length) return 0;
+    return de.reduce((s,e)=>s+e.mood.val,0)/de.length;
+  }
+
+  // ---- mood logging ----
+  function selectMood(btn, emoji, label, val){
+    document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedMood = {emoji, label, val};
+  }
+  function logMood(){
+    if(!selectedMood){ showToast('⚠️ Please pick a mood first!'); return; }
+    const energy = document.getElementById('energy-slider').value;
+    const note = document.getElementById('mood-note').value.trim();
+    entries.unshift({ date:new Date().toISOString(), mood:selectedMood, energy:parseInt(energy), note });
+    if(entries.length > 365) entries = entries.slice(0,365);
+    saveEntries();
+    showToast('🌱 Mood logged! Keep going!');
+    document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+    selectedMood = null;
+    document.getElementById('mood-note').value = '';
+    document.getElementById('energy-slider').value = 5;
+    document.getElementById('energy-val').textContent = '5';
+    updateStats();
+    showRandomTip();
+  }
+  function saveEntries(){ try { localStorage.setItem('mindbloom_entries', JSON.stringify(entries)); } catch(e){} }
+  function saveGoals(){ try { localStorage.setItem('mindbloom_goals', JSON.stringify(goals)); } catch(e){} }
+
+  function updateStats(){
+    const count = entries.length;
+    document.getElementById('stat-entries').textContent = count;
+    if(count > 0){
+      const avg = (entries.reduce((s,e)=>s+e.mood.val,0)/count).toFixed(1);
+      document.getElementById('stat-avg').textContent = avg + '/10';
+      const best = entries.reduce((b,e)=> e.mood.val > b.mood.val ? e : b, entries[0]);
+      document.getElementById('stat-best').textContent = best.mood.emoji;
+    } else {
+      document.getElementById('stat-avg').textContent = '—';
+      document.getElementById('stat-best').textContent = '—';
+    }
+    document.getElementById('streak-count').textContent = calcStreak();
+    updateWeekChart();
+    updateHistory();
+  }
+
+  function calcStreak(){
+    if(entries.length === 0) return 0;
+    let streak = 0, check = new Date(); check.setHours(0,0,0,0);
+    for(let i=0;i<400;i++){
+      const ds = check.toDateString();
+      if(entries.some(e => new Date(e.date).toDateString() === ds)){ streak++; check.setDate(check.getDate()-1); }
+      else { if(i===0){ check.setDate(check.getDate()-1); continue; } break; }
+    }
+    return streak;
+  }
+
+  function updateWeekChart(){
+    const container = document.getElementById('week-chart-container');
+    if(entries.length === 0){ container.style.display='none'; return; }
+    container.style.display='block';
+    const bars = document.getElementById('chart-bars');
+    const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    let html='';
+    for(let i=6;i>=0;i--){
+      const d = new Date(); d.setDate(d.getDate()-i); d.setHours(0,0,0,0);
+      const avg = dayAverage(d);
+      const h = avg ? Math.round(avg*10) : 0;
+      const emoji = avg ? (MOODS[Math.round(avg)] ? MOODS[Math.round(avg)].emoji : (avg>=7?'😊':avg>=5?'🙂':avg>=3?'😐':'😔')) : '';
+      html += `<div class="bar-wrap"><div class="bar-emoji">${emoji}</div><div class="bar" style="height:${h}px;background:${moodColor(avg)};opacity:${avg?1:0.3}"></div><div class="bar-day">${days[d.getDay()]}</div></div>`;
+    }
+    bars.innerHTML = html;
+  }
+
+  function updateHistory(){
+    const list = document.getElementById('history-list');
+    if(entries.length === 0){
+      list.innerHTML = '<div class="empty-state"><div class="empty-emoji">📔</div><div>No entries yet.<br>Log your first mood on the Home page!</div></div>';
+      return;
+    }
+    list.innerHTML = entries.slice(0,40).map(e => {
+      const d = new Date(e.date);
+      const dateStr = d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+      const timeStr = d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+      return `<div class="history-item"><div class="h-emoji">${e.mood.emoji}</div><div class="h-info"><div class="h-mood">${e.mood.label} <span style="color:var(--text3);font-size:12px;font-weight:400">· mood ${e.mood.val}/10</span></div><div class="h-date">${dateStr} at ${timeStr}</div>${e.note ? `<div class="h-note">"${e.note}"</div>` : ''}</div><div class="h-energy"><div style="text-align:right"><div style="margin-bottom:4px;font-size:11px;color:var(--text3)">energy</div><div class="energy-bar"><div class="energy-fill" style="width:${e.energy*10}%"></div></div></div></div></div>`;
+    }).join('');
+  }
+
+  function showRandomTip(){
+    const tip = TIPS[Math.floor(Math.random()*TIPS.length)];
+    document.getElementById('tip-area').innerHTML = `<div class="tip-card"><div class="tip-icon">${tip.icon}</div><div><div class="tip-title">${tip.title}</div><div class="tip-text">${tip.text}</div></div></div>`;
+  }
+  function showToast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 3000); }
+
+  // ---- INSIGHTS ----
+  function renderInsights(){
+    const body = document.getElementById('insights-body');
+    if(entries.length === 0){
+      body.innerHTML = '<div class="empty-state"><div class="empty-emoji">📊</div><div>No data yet.<br>Log a few moods to unlock your insights!</div></div>';
+      return;
+    }
+    const total = entries.length;
+    const avgMood = (entries.reduce((s,e)=>s+e.mood.val,0)/total).toFixed(1);
+    const avgEnergy = (entries.reduce((s,e)=>s+e.energy,0)/total).toFixed(1);
+    // distribution
+    const counts = {}; MOOD_ORDER.forEach(v=>counts[v]=0);
+    entries.forEach(e=>{ if(counts[e.mood.val]!==undefined) counts[e.mood.val]++; });
+    const topVal = MOOD_ORDER.reduce((a,b)=> counts[b]>counts[a]?b:a, MOOD_ORDER[0]);
+
+    let html = '';
+    // stat row
+    html += `<div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" style="color:var(--accent)">${avgMood}</div><div class="stat-desc">Avg mood /10</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--accent2)">${avgEnergy}</div><div class="stat-desc">Avg energy /10</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--accent4)">${MOODS[topVal].emoji}</div><div class="stat-desc">Most common</div></div>
+    </div>`;
+    // trend chart
+    html += `<div class="card"><div class="section-label">Mood trend · last 14 days</div>${buildTrendChart()}</div>`;
+    // distribution
+    html += `<div class="card"><div class="section-label">Mood distribution</div>`;
+    MOOD_ORDER.slice().reverse().forEach(v=>{
+      const c = counts[v]; const pct = total? Math.round(c/total*100):0;
+      html += `<div class="dist-row"><div class="dist-emoji">${MOODS[v].emoji}</div><div class="dist-track"><div class="dist-fill" style="width:${pct}%;background:${moodColor(v)}"></div></div><div class="dist-count">${c} · ${pct}%</div></div>`;
+    });
+    html += `</div>`;
+    // note
+    html += `<div class="insight-note"><span>💬</span><span>You've logged <b>${total}</b> ${total===1?'mood':'moods'} so far. Your average sits at <b>${avgMood}/10</b>, and your most frequent mood is <b>${MOODS[topVal].label.toLowerCase()}</b>. Keep logging daily to see clearer patterns emerge.</span></div>`;
+    body.innerHTML = html;
+  }
+
+  function buildTrendChart(){
+    const W=320,H=130,padL=24,padR=10,padT=14,padB=22;
+    const days=[];
+    for(let i=13;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); d.setHours(0,0,0,0); days.push({d, avg:dayAverage(d)}); }
+    const innerW=W-padL-padR, innerH=H-padT-padB;
+    const x=i=>padL + (days.length>1? i*innerW/(days.length-1):0);
+    const y=v=>padT + (1 - v/10)*innerH;
+    // gridlines + y labels (0,5,10)
+    let grid='';
+    [0,5,10].forEach(g=>{ const yy=y(g); grid+=`<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="rgba(255,255,255,0.06)" stroke-width="1"/><text x="${padL-6}" y="${yy+3}" fill="#64748b" font-size="9" text-anchor="end">${g}</text>`; });
+    // points with data
+    const pts = days.map((o,i)=> o.avg>0 ? {x:x(i), y:y(o.avg)} : null);
+    const have = pts.filter(Boolean);
+    let line='', area='', dots='';
+    if(have.length){
+      const linePath = have.map((p,i)=> (i===0?'M':'L')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
+      line = `<path d="${linePath}" fill="none" stroke="#6ee7b7" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      const areaPath = linePath + ` L${have[have.length-1].x.toFixed(1)} ${padT+innerH} L${have[0].x.toFixed(1)} ${padT+innerH} Z`;
+      area = `<path d="${areaPath}" fill="url(#grad)" opacity="0.25"/>`;
+      dots = have.map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="#6ee7b7"/>`).join('');
+    }
+    // x labels (every other day)
+    let xlab='';
+    days.forEach((o,i)=>{ if(i%2===0){ xlab+=`<text x="${x(i)}" y="${H-6}" fill="#64748b" font-size="8" text-anchor="middle">${o.d.getDate()}</text>`; }});
+    return `<svg class="trend-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="100%" stop-color="#6ee7b7" stop-opacity="0"/></linearGradient></defs>${grid}${area}${line}${dots}${xlab}</svg>`;
+  }
+
+  // ---- CALENDAR ----
+  function changeMonth(delta){ calView.setMonth(calView.getMonth()+delta); renderCalendar(); }
+  function renderCalendar(){
+    const grid = document.getElementById('cal-grid');
+    const monthName = calView.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    document.getElementById('cal-month').textContent = monthName;
+    const year=calView.getFullYear(), month=calView.getMonth();
+    const first=new Date(year,month,1);
+    let startDow=(first.getDay()+6)%7; // Monday=0
+    const daysInMonth=new Date(year,month+1,0).getDate();
+    const dows=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    let html=dows.map(d=>`<div class="cal-dow">${d}</div>`).join('');
+    for(let i=0;i<startDow;i++) html+=`<div class="cal-cell empty"></div>`;
+    const todayStr=new Date().toDateString();
+    for(let day=1;day<=daysInMonth;day++){
+      const d=new Date(year,month,day);
+      const avg=dayAverage(d);
+      const isToday=d.toDateString()===todayStr;
+      if(avg>0){
+        const emoji=MOODS[Math.round(avg)]?MOODS[Math.round(avg)].emoji:(avg>=7?'😊':avg>=5?'🙂':avg>=3?'😐':'😔');
+        html+=`<div class="cal-cell has-mood ${isToday?'today':''}" style="background:${moodColor(avg)}" onclick="showDayDetail('${dateKey(d)}')">${day}<span class="cal-emoji">${emoji}</span></div>`;
+      } else {
+        html+=`<div class="cal-cell ${isToday?'today':''}">${day}</div>`;
+      }
+    }
+    grid.innerHTML=html;
+    document.getElementById('cal-detail').innerHTML='';
+  }
+  function showDayDetail(key){
+    const de = entries.filter(e=> dateKey(new Date(e.date))===key).sort((a,b)=>new Date(b.date)-new Date(a.date));
+    if(!de.length){ document.getElementById('cal-detail').innerHTML=''; return; }
+    const dateStr = new Date(key).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+    let html=`<div class="section-label" style="margin-top:8px">${dateStr}</div><div class="history-list">`;
+    html+=de.map(e=>{
+      const t=new Date(e.date).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+      return `<div class="history-item"><div class="h-emoji">${e.mood.emoji}</div><div class="h-info"><div class="h-mood">${e.mood.label} <span style="color:var(--text3);font-size:12px;font-weight:400">· ${e.mood.val}/10</span></div><div class="h-date">${t}</div>${e.note?`<div class="h-note">"${e.note}"</div>`:''}</div></div>`;
+    }).join('');
+    html+=`</div>`;
+    document.getElementById('cal-detail').innerHTML=html;
+  }
+
+  // ---- GOALS ----
+  function renderGoals(){
+    const body=document.getElementById('goals-body');
+    const key=dateKey(new Date());
+    const today=goals[key]||{};
+    const done=HABITS.filter(h=>today[h.id]).length;
+    const pct=Math.round(done/HABITS.length*100);
+    // progress ring
+    const r=34, circ=2*Math.PI*r, off=circ*(1-pct/100);
+    let html=`<div class="goal-progress-card">
+      <div class="ring"><svg width="84" height="84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="7"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="#6ee7b7" stroke-width="7" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" style="transition:stroke-dashoffset .5s ease"/></svg><div class="ring-label">${pct}%</div></div>
+      <div class="goal-prog-text"><h3>${done}/${HABITS.length} goals today</h3><p>${pct===100?'Amazing — you hit every goal today! 🌟':'Every small habit adds up. Keep going!'}</p></div>
+    </div>`;
+    html+=`<div class="card"><div class="section-label">Today's habits</div>`;
+    HABITS.forEach(h=>{
+      const isDone=!!today[h.id];
+      html+=`<div class="goal-item ${isDone?'done':''}" onclick="toggleHabit('${h.id}')"><div class="goal-check">${isDone?'✓':''}</div><div class="goal-emoji">${h.emoji}</div><div class="goal-text"><div class="goal-name">${h.name}</div><div class="goal-hint">${h.hint}</div></div></div>`;
+    });
+    html+=`</div>`;
+    // 7-day completion chart
+    html+=`<div class="card"><div class="section-label">Last 7 days</div><div class="chart-bars">`;
+    const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    for(let i=6;i>=0;i--){
+      const d=new Date(); d.setDate(d.getDate()-i);
+      const dk=dateKey(d);
+      const g=goals[dk]||{};
+      const c=HABITS.filter(h=>g[h.id]).length;
+      const h=Math.round(c/HABITS.length*80);
+      html+=`<div class="bar-wrap"><div class="bar-emoji" style="font-size:11px;color:var(--text3)">${c}</div><div class="bar" style="height:${h?h:4}px;background:${c?'#6ee7b7':'rgba(255,255,255,0.08)'};opacity:${c?1:0.4}"></div><div class="bar-day">${days[d.getDay()]}</div></div>`;
+    }
+    html+=`</div></div>`;
+    body.innerHTML=html;
+  }
+  function toggleHabit(id){
+    const key=dateKey(new Date());
+    if(!goals[key]) goals[key]={};
+    goals[key][id]=!goals[key][id];
+    if(!goals[key][id]) delete goals[key][id];
+    saveGoals();
+    renderGoals();
+  }
+
+  // ---- navigation ----
+  function showPage(id){
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('page-'+id).classList.add('active');
+    const map={home:0,insights:1,calendar:2,goals:3,history:4,breathe:5};
+    document.querySelectorAll('.nav-tab')[map[id]].classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(id==='history') updateHistory();
+    if(id==='insights') renderInsights();
+    if(id==='calendar') renderCalendar();
+    if(id==='goals') renderGoals();
+  }
+
+  // ---- breathing ----
+  let breatheRunning=false, breatheTimer=null, breatheCycles=0;
+  function toggleBreathe(){
+    const btn=document.getElementById('breathe-btn');
+    if(breatheRunning){
+      clearInterval(breatheTimer); breatheRunning=false; btn.textContent='Start Exercise';
+      document.getElementById('breathe-circle').className='breathe-circle';
+      document.getElementById('breathe-num').textContent='4';
+      document.getElementById('breathe-phase').textContent='Ready';
+      document.getElementById('breathe-cycles').textContent=''; breatheCycles=0;
+    } else { breatheRunning=true; btn.textContent='Stop'; runBreathe(); }
+  }
+  function runBreathe(){
+    const phases=[{duration:4,label:'Breathe in',class:'inhale'},{duration:4,label:'Hold',class:'inhale'},{duration:6,label:'Breathe out',class:'exhale'},{duration:2,label:'Hold',class:'exhale'}];
+    let phaseIdx=0, countDown=phases[0].duration;
+    const circle=document.getElementById('breathe-circle'), num=document.getElementById('breathe-num'), phase=document.getElementById('breathe-phase'), cyclesEl=document.getElementById('breathe-cycles');
+    function startPhase(){ const p=phases[phaseIdx]; countDown=p.duration; circle.className='breathe-circle '+p.class; num.textContent=countDown; phase.textContent=p.label; }
+    startPhase();
+    breatheTimer=setInterval(()=>{
+      countDown--;
+      if(countDown<=0){ phaseIdx=(phaseIdx+1)%phases.length; if(phaseIdx===0){ breatheCycles++; cyclesEl.textContent=`${breatheCycles} cycle${breatheCycles>1?'s':''} completed`; } startPhase(); }
+      else { num.textContent=countDown; }
+    },1000);
+  }
+
+  // ---- init ----
+  showRandomTip();
+  updateStats();
+</script>
+</body>
+</html>
